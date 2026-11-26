@@ -76,7 +76,7 @@ return p;
 */
 public static double evaluate(int n, double x)
 {
-assert(n >= 0): "LaguerrePolynomial -> term(...) Bad parameter; 'n' must be equal or greater than zero.:";
+assert(n >= 0): "LaguerrePolynomial -> evaluate(...) Bad parameter; 'n' must be equal or greater than zero.:";
 double s = 0.0;
 for(int k = 0; k <= n; k++)
 {

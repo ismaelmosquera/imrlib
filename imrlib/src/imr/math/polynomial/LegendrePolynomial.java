@@ -77,7 +77,7 @@ return p;
 */
 public static double evaluate(int n, double x)
 {
-	assert(n >= 0): "LegendrePolynomial -> term(...): Bad parameter; 'n' must be equal or greater than zero.";
+	assert(n >= 0): "LegendrePolynomial -> evaluate(...): Bad parameter; 'n' must be equal or greater than zero.";
 	double sum = 0.0;
 double t = 1.0 / Factorial.compute(n);
 for(int m = 0; m <= n; m++)

@@ -93,7 +93,7 @@ return p;
 */
 public static double evaluate(int n, double alpha, double beta, double x)
 {
-	assert(n >= 0): "JacobiPolynomial -> term(...): Bad parameter; 'n' must be equal or greater than zero.";
+	assert(n >= 0): "JacobiPolynomial -> evaluate(...): Bad parameter; 'n' must be equal or greater than zero.";
 	if(n == 0) return 1.0;
 	double sum = 0.0;
 double t = GammaFunction.compute(alpha+n+1) / (Factorial.compute(n)*GammaFunction.compute(alpha+beta+n+1));
