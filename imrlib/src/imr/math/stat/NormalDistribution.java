@@ -72,6 +72,34 @@ return 1.0/Math.sqrt(2.0*Math.PI*v) * Math.exp(-Math.pow(x-m, 2)/(2.0*v)) * scal
 }
 
 /**
+* Static method to compute the cumulative distribution function value in a concrete 'x' value. <p>
+* @param x
+* A double floating-point value.
+* <p>
+* @param m
+* A double floating-point value equal or greater than zero ( mean ).
+* <p>
+* @param v
+* A double floating-point value ( variance ).
+* <p>
+* @return Computed cumulative normal distribution value for the 'x' parameter.
+*
+*/
+public static double cu(double x, double m, double v)
+{
+assert(m >= 0.0): "NormalDistribution -> cu(...): Bad parameter; 'm' ( mean ) must be equal or greater than 0";
+	assert(v > 0.0): "NormalDistribution -> cu(...): Bad parameter; 'v' ( var ) must be greater than 0.0";
+double scaleFactor = 1.0/Math.sqrt(v);
+	double sum = 0.0;
+	double y = m - 5.0;
+	for(double t = y; t <= x; t += 1.0)
+	{
+		sum += pr(t, m, v);
+	}
+	return scaleFactor * sum;
+}
+
+/**
 * Static method to compute the entire pdf for a given interval. <p>
 * The width of the interval will be set around the mean value, for instance: <p>
 * if mean = 0 and span = 4, interval = [-4 .. 4]. <p>

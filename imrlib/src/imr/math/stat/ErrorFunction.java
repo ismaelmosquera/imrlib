@@ -34,7 +34,7 @@ import imr.math.Factorial;
 
 /**
 * This class implements some functionallity related to error function, also named the Gauss error function. <p>
-* This implementation covers real and complex values for both error function <code>erf(x)</code> | <code>erf(z)</code> and its complementary ones <code>coerf(x)</code> | <code>coerf(z)</code> respectively. <p>
+* This implementation covers real and complex values for both error function <code>erf(x)</code> | <code>erf(z)</code> and its complementary ones <code>erfc(x)</code> | <code>erfc(z)</code> respectively. <p>
 * The imaginary error function <code>erfi(z)</code> is also implemented.
 * <p>
 * @author Ismael Mosquera Rivera.
@@ -70,9 +70,29 @@ return t * sum;
 * @return Computed result as a double floating-point value.
 *
 */
-public static double coerf(double x)
+public static double erfc(double x)
 {
 return 1.0 - erf(x);
+}
+
+/**
+* This static method computes the imaginary error function for real values. <p>
+* Despite of its name, this function can be also applied to real numbers. <p>
+* @param x
+* A double floating-point value.
+* <p>
+* @return Computed result as a double floating-point value.
+*
+*/
+public static double erfi(double x)
+{
+double t = 2.0/Math.sqrt(Math.PI);
+double sum = 0.0;
+for(int n = 0; n < N; n++)
+{
+sum += Math.pow(x, 2*n+1) / (Factorial.compute(n)*(double)(2*n+1));
+}
+return t * sum;
 }
 
 /**
@@ -103,14 +123,14 @@ return z0.mul(sum);
 * @return Computed result as a complex number value.
 *
 */
-public static ComplexNumber coerf(ComplexNumber z)
+public static ComplexNumber erfc(ComplexNumber z)
 {
 	ComplexNumber one = new ComplexNumber(1.0, 0.0);
 	return one.sub(erf(z));
 }
 
 /**
-* This static method computes the imaginary error function. <p>
+* This static method computes the imaginary error function for complex values. <p>
 * @param z
 * A complex number value.
 * <p>

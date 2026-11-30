@@ -237,7 +237,7 @@ c.gridheight = 1;
 pane.add(applyDistribution, c);
 
 // Distribution list
-String[] distributions = {"Bernoulli", "Binomial", "Geometric", "Neg Binomial", "Normal", "Pascal", "Poisson"};
+String[] distributions = {"Bernoulli", "Binomial", "CAUCHY", "Geometric", "LAPLACE", "Neg Binomial", "Normal", "Pascal", "Poisson"};
 JComboBox distributionTypeSelector = new JComboBox(distributions);
 distributionTypeSelector.setFont(appLabelFont);
 distributionTypeSelector.getAccessibleContext().setAccessibleName("select distribution type");
@@ -611,8 +611,14 @@ switch(w)
 	case Workspace.BINOMIAL:
 	binomial();
 	break;
+	case Workspace.CAUCHY:
+	cauchy();
+	break;
 	case Workspace.GEOMETRIC:
 	geometric();
+	break;
+	case Workspace.LAPLACE:
+	laplace();
 	break;
 	case Workspace.NEGATIVE:
 	negative();
@@ -640,8 +646,12 @@ switch(workspace)
 	return applyBernoulli();
 	case Workspace.BINOMIAL:
 	return applyBinomial();
+	case Workspace.CAUCHY:
+	return applyCauchy();
 	case Workspace.GEOMETRIC:
 	return applyGeometric();
+	case Workspace.LAPLACE:
+	return applyLaplace();
 	case Workspace.NEGATIVE:
 	return applyNegative();
 	case Workspace.NORMAL:
@@ -703,11 +713,30 @@ _spinnersEnabled = false;
 _currentWorkspace = Workspace.BINOMIAL;
 }
 
+private void cauchy()
+{
+// First apply laplace
+laplace();
+// Adjust ToolTips
+_param1.setToolTipText(" position: double floating-point value ");
+_param2.setToolTipText(" scale: double value > 0.0 ");
+_currentWorkspace = Workspace.CAUCHY;
+}
+
 private void geometric()
 {
 	// same workspace than for Bernoulli distribution
 bernoulli();
 _currentWorkspace = Workspace.GEOMETRIC;
+}
+
+private void laplace()
+{
+// Same that in normal distribution
+normal();
+// Adjust ToolTips
+	_param2.setToolTipText(" scale: double value > 0.0 ");
+_currentWorkspace = Workspace.LAPLACE;
 }
 
 private void negative()
@@ -818,6 +847,37 @@ refresh();
    return true;
 }
 
+private boolean applyCauchy()
+{
+try
+   {
+	   double x0 = Double.parseDouble(_param1.getText());
+     double g = Double.parseDouble(_param2.getText());
+if(g <= 0.0) return false;
+// apply settings
+_pmfArray = CauchyDistribution.pdf(x0, g);
+_cdfArray = CauchyDistribution.cdf(x0, g);
+_hasPmf = true;
+_hasCdf = true;
+_currentMean = x0; // mean is undef for cauchy distributions, we take it as reference to build some labels
+_pmf = getPdfLabels(_pmfArray);
+_cdf = getPdfLabels(_cdfArray);
+_yMaxValue = max(_pmfArray);
+_yAxisMax = yMax(_yMaxValue);
+checkPmfPlotVBounds(_yMaxValue);
+updateSpinners();
+setLabelValues();
+((SignalPlot)_pmfPlot).setData(Convert.toFloatArray(_pmfArray));
+((SignalPlot)_cdfPlot).setData(Convert.toFloatArray(_cdfArray));
+refresh();
+   }
+   catch(NumberFormatException e)
+   {
+     return false;
+   }
+return true;
+}
+
 private boolean applyGeometric()
 {
 try
@@ -847,6 +907,38 @@ refresh();
      return false;
    }
    return true;
+}
+
+private boolean applyLaplace()
+{
+try
+   {
+	   double m = Double.parseDouble(_param1.getText());
+     double b = Double.parseDouble(_param2.getText());
+if(m < 0.0 || b <= 0.0) return false;
+// apply settings
+_pmfArray = LaplaceDistribution.pdf(m, b);
+_cdfArray = LaplaceDistribution.cdf(m, b);
+_hasPmf = true;
+_hasCdf = true;
+_currentMean = LaplaceDistribution.mean(m, b);
+_currentVar = LaplaceDistribution.var(m, b);
+_pmf = getPdfLabels(_pmfArray);
+_cdf = getPdfLabels(_cdfArray);
+_yMaxValue = max(_pmfArray);
+_yAxisMax = yMax(_yMaxValue);
+checkPmfPlotVBounds(_yMaxValue);
+updateSpinners();
+setLabelValues();
+((SignalPlot)_pmfPlot).setData(Convert.toFloatArray(_pmfArray));
+((SignalPlot)_cdfPlot).setData(Convert.toFloatArray(_cdfArray));
+refresh();
+   }
+   catch(NumberFormatException e)
+   {
+     return false;
+   }
+return true;
 }
 
 private boolean applyNegative()
@@ -1067,7 +1159,8 @@ private String[] getPdfLabels(double[] x)
 {
 	int n = x.length;
 	String[] s = new String[n];
-double xPos = _currentMean - ((double)SPAN);
+int ext = (n-1)/2;
+double xPos = _currentMean-(double)ext;
 for(int i = 0; i < n; i++)
 {
 	s[i] = format(xPos, x[i]);
@@ -1093,7 +1186,7 @@ private void checkPmfPlotVBounds(double ymax)
 {
 	double y = yMax(ymax);
 _pmfPlot.setVBounds(0.0f, (float)y);
-if(_currentWorkspace != Workspace.NORMAL)
+if(_currentWorkspace != Workspace.NORMAL && _currentWorkspace != Workspace.CAUCHY && _currentWorkspace != Workspace.LAPLACE)
 {
 ((LineRenderer)_pmfPlot.getRenderer("YAxis")).setPoints(new Point2D(0.0, 0.0), new Point2D(0.0, y));
 }
@@ -1179,9 +1272,12 @@ _yMax.setText("max = undef");
 // Set label values
 private void setLabelValues()
 {
+	if(_currentWorkspace != Workspace.CAUCHY)
+	{
 _mean.setText("mean = "+format(_currentMean));
 _var.setText("var = "+format(_currentVar));
 _std.setText("std = "+format(Math.sqrt(_currentVar)));
+}
 _yAxisRange.setText("PMF Y-Axis [0.0 .. "+format(_yAxisMax));
 _yMax.setText("max = "+format(_yMaxValue));
 }
@@ -1261,11 +1357,13 @@ private static final class Workspace
 
 public static final int BERNOULLI = 0;
 public static final int BINOMIAL = 1;
-public static final int GEOMETRIC = 2;
-public static final int NEGATIVE = 3;
-public static final int NORMAL = 4;
-public static final int PASCAL = 5;
-public static final int POISSON = 6;
+public static final int CAUCHY = 2;
+public static final int GEOMETRIC = 3;
+public static final int LAPLACE = 4;
+public static final int NEGATIVE = 5;
+public static final int NORMAL = 6;
+public static final int PASCAL = 7;
+public static final int POISSON = 8;
 
 }
 
