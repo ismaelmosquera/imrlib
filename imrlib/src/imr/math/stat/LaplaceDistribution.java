@@ -111,11 +111,16 @@ public static double[] pdf(double m, double b)
 {
 	double[] _pdf = new double[2*SPAN+1];
 	Range r = new Range(m-(double)SPAN, m+(double)SPAN);
+double p = 0.0;
+double sum = 0.0;
 int k = 0;
 for(double x = r.getMin(); x <= r.getMax(); x += 1.0)
 {
-	_pdf[k++] = pr(x, m, b);
+	p = pr(x, m, b);
+	_pdf[k++] = p;
+	sum += p;
 }
+for(int i = 0; i < _pdf.length; i++) _pdf[i] /= sum;
 return _pdf;
 }
 
