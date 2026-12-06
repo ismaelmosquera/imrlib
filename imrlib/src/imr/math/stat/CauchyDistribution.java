@@ -38,7 +38,9 @@ import imr.math.matrix.Vector;
 * <code>1/(PI*G*(1+((x-x0/G)^2))</code>
 * <p>
 * Notation: pr(X, X0, G), where X: random variable - real (-infinity .. +infinity); X0: position - real; G: scale - real greater than 0. <p>
-* Such a distribution is symetric around 'X0', but its shape is not like a bell curve as in a normal distribution. <p>
+* When X0 = 0 and G = 1 we say that it is a standard Cauchy distribution. <p>
+* Such a distribution is symmetric around 'X0', when 'G' = 1 but its shape is not like a bell curve as in a normal distribution.
+* <p>
 * This class uses assertions; to enable them you can use the 'ea' modifier at execution time: <p>
 * <code>java -ea MyApp</code>
 * <p>
@@ -65,7 +67,8 @@ public final class CauchyDistribution
 public static double pr(double x, double x0, double gamma)
 {
 	assert(gamma > 0.0): "CauchyDistribution -> pr(...): Bad parameter; 'gamma' must be greater than zero";
-	return 1.0 / (Math.PI*gamma*(1.0 + Math.pow((x-x0)/gamma, 2)));
+	double p = 1.0 / (Math.PI*gamma*(1.0 + Math.pow((x-x0)/gamma, 2)));
+	return (p > 1.0) ? 1.0 : p;
 }
 
 /**
@@ -91,7 +94,7 @@ public static double cu(double x, double x0, double gamma)
 	{
 	p += pr(t, x0, gamma);
 	}
-	return p;
+	return (p > 1.0) ? 1.0 : p;
 }
 
 /**

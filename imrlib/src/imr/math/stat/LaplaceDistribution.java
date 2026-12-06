@@ -38,7 +38,7 @@ import imr.math.matrix.Vector;
 * <code>1/2B * e^(-|X-M|/B)</code>
 * <p>
 * Notation: pr(X, M, B), where X: random variable - real; M: mean - real equal or greater than zero; B: scale - real greater than zero. <p>
-* Such a distribution is symetric around 'M', but its shape is not like a bell curve as in a normal distribution. <p>
+* Such a distribution is symmetric around 'M' when 'B' = 1, but its shape is not like a bell curve as in a normal distribution. <p>
 * This class uses assertions; to enable them you can use the 'ea' modifier at execution time: <p>
 * <code>java -ea MyApp</code>
 * <p>
@@ -66,7 +66,8 @@ public static double pr(double x, double m, double b)
 {
 assert(m >= 0.0): "LaplaceDistribution -> pr(...): Bad parameter; 'm' must be equal or greater than zero.";
 assert(b > 0.0): "LaplaceDistribution -> pr(...): Bad parameter; 'b' must be greater than zero.";
-return 1.0/(2.0*b) * Math.exp(-Math.abs(x-m)/b);
+double p = 1.0/(2.0*b) * Math.exp(-Math.abs(x-m)/b);
+return (p > 1.0) ? 1.0 : p;
 }
 
 /**
@@ -93,7 +94,7 @@ assert(b > 0.0): "LaplaceDistribution -> vu(...): Bad parameter; 'b' must be gre
 	{
 	p += pr(t, m, b);
 	}
-	return p;
+	return (p > 1.0) ? 1.0 : p;
 }
 
 /**
