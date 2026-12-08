@@ -280,6 +280,8 @@ if(p.length >= 2)
 	setSpinners();
 	_plot.setVBounds((float)_yMin, (float)_yMax);
 ((LineRenderer)_plot.getRenderer("YAxis")).setHBounds((float)_xMin, (float)_xMax);
+((LineRenderer)_plot.getRenderer("YAxis")).setPoints(new Point2D(0.0, _yMin), new Point2D(0.0, _yMax));
+
 ((SignalPlot)_plot).setData(Convert.toFloatArray(_polyValues));
 	_plot.refresh();
 }
