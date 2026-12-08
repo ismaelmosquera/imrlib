@@ -94,6 +94,22 @@ return p;
 }
 
 /**
+* static method to evaluate a Bessel polynomial for a given order and a given value. <p>
+* @param n
+* An integer value greater than 0.
+* <p>
+* @param x
+* A double floating-point value.
+* <p>
+* @return Computed value.
+*
+*/
+public static double evaluate(int n, double x)
+{
+return BernoulliPolynomial.sum(compute(n, x));
+}
+
+/**
 * Static method to compute Bessel polynomials for complex values. <p>
 * If you only wish to get the coefficients, just set z = 1 + 0i <p>
 * @param n

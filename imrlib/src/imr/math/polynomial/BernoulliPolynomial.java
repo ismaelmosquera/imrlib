@@ -55,22 +55,22 @@ public final class BernoulliPolynomial
 */
 public static double[] compute(int n)
 {
-return compute(1.0, n);
+return compute(n, 1.0);
 }
 
 /**
 * This static method computes the nth degree Bernoulli polynomial evaluated for a concrete 'x' real value. <p>
 * If 'x' is a root, as you already know, the sum of the terms for the computed polynomial must be 0. <p>
-* @param x
-* A real value.
-* <p>
 * @param n
 * An integer value greater than 0 to set the degree of the wanted polynomial.
+* <p>
+* @param x
+* A real value.
 * <p>
 * @return Computed nth degree Bernoulli polynomial for a given 'x'.
 *
 */
-public static double[] compute(double x, int n)
+public static double[] compute(int n, double x)
 {
 assert(n > 0): "BernoulliPolynomial -> compute(...): Bad parameter; 'n' must be greater than zero.";
 double[] bn = new double[n+1];
@@ -80,6 +80,22 @@ bn[k] = BinomialCoefficient.compute(n, k).doubleValue() * BernoulliNumber.comput
 if(k == (n- 1)) bn[k] *= -1.0;
 }
 return bn;
+}
+
+/**
+* static method to evaluate a Bernoulli polynomial for a given order and a given value. <p>
+* @param n
+* An integer value greater than 0.
+* <p>
+* @param x
+* A double floating-point value.
+* <p>
+* @return Computed value.
+*
+*/
+public static double evaluate(int n, double x)
+{
+return sum(compute(n, x));
 }
 
 /**
@@ -106,6 +122,14 @@ if(k == (n-1)) bn[k] = bn[k].scale(-1.0);
 return bn;
 }
 
+
+// Helper method with package scope to sum the terms for a double floating-point polynomial
+static double sum(double[] p)
+{
+double s = 0.0;
+for(int i = 0; i < p.length; i++) s += p[i];
+return s;
+}
 
 // Private constructor so that this class cannot be instantiated
 private BernoulliPolynomial() {}
