@@ -397,9 +397,7 @@ private void processInput(double[] p)
 {
 _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
-double[] roots = new double[_polyRoots.length];
-for(int k= 0; k < roots.length; k++) roots[k] = _polyRoots[k].getReal();
-double[] xbounds = xminmax(roots);
+double[] xbounds = xminmax(_polyRoots);
 Range r = new Range((double)Math.floor(xbounds[0])-2.0, (double)Math.ceil(xbounds[1])+2.0);
 _xMin = r.getMin();
 _xMax = r.getMax();
@@ -432,17 +430,15 @@ for(int k = 1; k < p.length; k++)
 return max;
 }
 
-private double[] xminmax(double[] p)
+private double[] xminmax(ComplexNumber[] p)
 {
 double[] out = new double[2];
-double min = Double.MAX_VALUE;
 double max = Double.MIN_VALUE;
 for(int k = 0; k < p.length; k++)
 {
-if(min > p[k]) min = p[k];
-if(max < p[k]) max = p[k];
+if(max < p[k].magnitude()) max = p[k].magnitude();
 }
-out[0] = min;
+out[0] = -max;
 out[1] = max;
 return out;
 }
