@@ -27,7 +27,6 @@
 
 import imr.util.Convert;
 import imr.util.iArray;
-import imr.math.Range;
 import imr.math.Point2D;
 import imr.math.ComplexNumber;
 import imr.math.polynomial.*;
@@ -271,6 +270,8 @@ chooser.setFileFilter(filter);
 int retVal = chooser.showOpenDialog(null);
 if(retVal == JFileChooser.APPROVE_OPTION)
 {
+	try
+	{
 File file = chooser.getSelectedFile();
 String fileName = file.getAbsolutePath();
 double[] p = Polynomial.clear(Polynomial.Storage.loadDouble(fileName));
@@ -281,13 +282,17 @@ if(p.length >= 2)
 	_plot.setVBounds((float)_yMin, (float)_yMax);
 ((LineRenderer)_plot.getRenderer("YAxis")).setHBounds((float)_xMin, (float)_xMax);
 ((LineRenderer)_plot.getRenderer("YAxis")).setPoints(new Point2D(0.0, _yMin), new Point2D(0.0, _yMax));
-
 ((SignalPlot)_plot).setData(Convert.toFloatArray(_polyValues));
 	_plot.refresh();
 }
 else
 {
 	showErrorMessage("sorry, polynomial order must be equal or greater than 1.");
+}
+}
+catch(Exception e)
+{
+showErrorMessage("sorry, something was wrong.");
 }
 }
 	}
@@ -398,11 +403,10 @@ private void processInput(double[] p)
 _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
 double[] xbounds = xminmax(_polyRoots);
-Range r = new Range((double)Math.floor(xbounds[0])-2.0, (double)Math.ceil(xbounds[1])+2.0);
-_xMin = r.getMin();
-_xMax = r.getMax();
+_xMin = Math.floor(xbounds[0]) - 2.0;
+_xMax = Math.ceil(xbounds[1]) + 2.1;
 LinkedList<Double> list = new LinkedList<>();
-for(double x = r.getMin(); x <= r.getMax(); x += 0.1)
+for(double x = _xMin; x <= _xMax; x += 0.1)
 {
 list.add(evaluate(_polyCoeffs, x));
 }
@@ -413,7 +417,7 @@ while(it.hasNext())
 {
 _polyValues[i++] = it.next();
 }
-_yMax = Math.ceil(max(_polyValues))+2.0;
+_yMax = Math.ceil(max(_polyValues));
 _yMin = -_yMax;
 _coeffs = getCoeffsLabels(_polyCoeffs);
 _values = getValuesLabels(_polyValues);
