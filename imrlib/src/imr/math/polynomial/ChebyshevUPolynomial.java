@@ -30,6 +30,7 @@ package imr.math.polynomial;
 
 /**
 * This class offers some functionallity related to 2nd kind Chebyshev polynomials. <p>
+* Chebyshev polynomials form an orthogonal polynomial sequence. <p>
 * This class uses assertions; to enable them you can use the '-ea' modifier at execution time: <p>
 * <code>java -ea MyApp</code>
 * <p>
@@ -38,6 +39,19 @@ package imr.math.polynomial;
 */
 public final class ChebyshevUPolynomial
 {
+
+/**
+* Static method to compute the Chebyshev second kind polynomial coefficients for a given n-th degree. <p>
+* @param n
+* An integer greater than 0 to set the polynomial degree.
+* <p>
+* @return Coefficients for the n-th degree Chebyshev second kind polynomial.
+*
+*/
+public static double[] compute(int n)
+{
+return compute(n, 1.0);
+}
 
 /**
 * Static method to compute polynomial coefficients of a n-th degree Chebyshev polynomials of seccond kind for a given 'x'. <p>
@@ -52,9 +66,19 @@ public final class ChebyshevUPolynomial
 */
 public static double[] compute(int n, double x)
 {
-	assert(n > 0): "ChebyshevUPolynomial -> compute(...): Bad parameter; 'n' must be greater than zero."; // we understand that a polynomial must have at least degree 1; otherwise it is a momonomial.
-return Polynomial.scale(JacobiPolynomial.compute(n, 0.5, 0.5, x), Math.pow(2.0, 2*n+1)/BinomialCoefficient.compute(2*n+2, n+1).doubleValue());
+	assert(n >= 0): "ChebyshevUPolynomial -> compute(...): Bad parameter, 'n' must be equal or greater than 0";
+	if(n == 0) return new double[]{1.0};
+	if(n == 1) return new double[]{0.0, 2.0*x};
+double[][] u = new double[n+1][];
+u[0] = new double[]{1.0};
+u[1] = new double[]{0.0, 2.0*x};
+for(int k = 2; k <= n; k++)
+{
+	double[] p1 = Polynomial.mul(u[1], u[k-1]);
+	u[k] = Polynomial.sub(p1, u[k-2]);
 }
+return u[u.length-1];
+	 		}
 
 /**
 * Static method to evaluate the n-th  degree of a second kind Chebyshev polynomial for a given 'x' point. <p>

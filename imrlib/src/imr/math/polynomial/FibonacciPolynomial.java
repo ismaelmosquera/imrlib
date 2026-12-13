@@ -53,29 +53,8 @@ public final class FibonacciPolynomial
 */
 public static double[] compute(int n)
 {
-	if (n <= 0) return new double[]{0.0};
-	if (n == 1) return new double[]{1.0};
-	// Previous
-	double[] p2 = new double[n];
-	double[] p1 = new double[n];
-	p1[0] = 1.0;
-	// output polynomial
-	double[] p = new double[n];
-	double shiftedTerm = 0.0;
-	for(int i = 2; i <= n; i++)
-	{
-		// fill with zeros; we alternate 0s in even/odd positions depending on the polynomial order
-		Arrays.fill(p, 0.0);
-		for(int j = 0; j < i; j++)
-		{
-			shiftedTerm = (j > 0) ? p1[j-1] : 0.0;
-			p[j] = shiftedTerm + p2[j];
-			}
-			System.arraycopy(p1, 0, p2, 0, n);  // p1 = p2
-			System.arraycopy(p, 0, p1, 0, n);  // p = p1
-			}
-			return p;  // computed polynomial
-			}
+return compute(n, 1.0);
+}
 
 /**
 * Static method to compute a Fibonacci polynomial for a given 'x' value. <p>
@@ -92,20 +71,29 @@ public static double[] compute(int n)
 */
 public static double[] compute(int n, double x)
 {
-double[] coeffs = compute(n);
-double[] powers = new double[coeffs.length];
-powers[0] = 1.0;
-for(int k = 1; k < powers.length; k++)
-{
-powers[k] = Math.pow(x, k);
-}
-double[] output = new double[coeffs.length];
-for(int i = 0; i < output.length; i++)
-{
-output[i] = coeffs[i] * powers[i];
-}
-return output;
-}
+	if (n <= 0) return new double[]{0.0};
+	if (n == 1) return new double[]{1.0};
+	// Previous
+	double[] p2 = new double[n];
+	double[] p1 = new double[n];
+	p1[0] = 1.0;
+	// output polynomial
+	double[] p = new double[n];
+	double shiftedTerm = 0.0;
+	for(int i = 2; i <= n; i++)
+	{
+		// fill with zeros; we alternate 0s in even/odd positions depending on the polynomial order
+		Arrays.fill(p, 0.0);
+		for(int j = 0; j < i; j++)
+		{
+			shiftedTerm = (j > 0) ? p1[j-1] : 0.0;
+			p[j] = x * shiftedTerm + p2[j];
+			}
+			System.arraycopy(p1, 0, p2, 0, n);  // p1 = p2
+			System.arraycopy(p, 0, p1, 0, n);  // p = p1
+			}
+			return p;  // computed polynomial
+			}
 
 /**
 * Static method to evaluate a Fibonacci polynomial for a given order and 'x' value. <p>

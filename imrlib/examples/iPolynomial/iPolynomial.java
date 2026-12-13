@@ -404,7 +404,7 @@ _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
 double[] xbounds = xminmax(_polyRoots);
 _xMin = Math.floor(xbounds[0]) - 2.0;
-_xMax = Math.ceil(xbounds[1]) + 2.1;
+_xMax = Math.floor(xbounds[1]) + 2.1;
 LinkedList<Double> list = new LinkedList<>();
 for(double x = _xMin; x <= _xMax; x += 0.1)
 {
