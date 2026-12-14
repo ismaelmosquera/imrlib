@@ -29,6 +29,7 @@
 package imr.math.polynomial;
 
 import imr.math.Factorial;
+import java.util.Arrays;
 
 /**
 * This class offers functionallity related to Laguerre polynomials. <p>
@@ -42,9 +43,22 @@ public final class LaguerrePolynomial
 {
 
 /**
-* Static method to compute a n-th degree Laguerre polynomial. <p>
+* Static method to compute the coefficients for a n-th degree Laguerre polynomial. <p>
 * @param n
-* An integer value greater than 0 to set the order for the wanted polynomial.
+* An integer value equal or greater than 0.
+* <p>
+* @return Polynomial coefficients for a n-th degree Laguerre polynomial.
+*
+*/
+public static double[] compute(int n)
+{
+return compute(n, 1.0);
+}
+
+/**
+* Static method to compute a n-th degree Laguerre polynomial for a given 'x' value. <p>
+* @param n
+* An integer value equal or greater than 0 to set the order for the wanted polynomial.
 * <p>
 * @param x
 * A double floating-point value.
@@ -54,7 +68,7 @@ public final class LaguerrePolynomial
 */
 public static double[] compute(int n, double x)
 {
-assert(n > 0): "LaguerrePolynomial -> compute(...): Bad parameter; 'n' must be greater than zero.";
+assert(n >= 0): "LaguerrePolynomial -> compute(...): Bad parameter; 'n' must be equal or greater than zero.";
 double[] p = new double[n+1];
 for(int k = 0; k <= n; k++)
 {

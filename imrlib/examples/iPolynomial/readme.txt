@@ -20,7 +20,44 @@ After loading, this polynomial will be:
 That is:
 x^3 - 2x^2 - x + 2
 
-There are several example files to load, you can pick inside to know it better.
+There are several example files to load inside the bin folder, you can pick inside to know it better.
+The files in the bin folder are:
+poly1.dat
+poly2.dat
+poly3.dat
+
+for first, second and third degree polynomials.
+
+You can also select a concrete polynomial type selecting it from a combo box and set the wanted degree from a spinner.
+There are available degrees in the range [1 .. 12] both included.
+That is just for this example, using the methods in the library you can compute roots for any polynomial degree.
+
+There is also a menu to save the polynomial coefficients and roots in our data files *.dat
+since they are text files you can use your preferred extension. The format is as follows:
+
+n
+a0 a1 a2 .. an-1
+
+for polynomial coefficients.
+For polynomial roots the format is as follows:
+
+n
+real0 imag0
+real1 imag1
+...
+realn-1 imagn-1
+
+where 'n' is the size and real/imag the real and imaginary parts respectively.
+For instance, to save the roots for:
+x^2 + 1 -> 0 + i, 0 - i
+this will be save in a file as:
+
+2
+0.0 1.0
+0.0 -1.0
+
+We encourage you to look at the API documentation or the source code for the imr.math.polynomial.Polynomial class
+in order to know all the methods offer by this class.
 
 **** build and run ****
 

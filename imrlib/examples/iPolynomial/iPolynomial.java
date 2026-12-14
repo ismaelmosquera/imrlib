@@ -51,6 +51,9 @@ import javax.swing.filechooser.*;
 * anyway, a real polynomial can have complex roots; ex. x^2 + 1
 * We first load a valid polynomial of real coefficients, then we plot its related function and compute its roots.
 * All this information is showed through the visualizer, spinners and labels.
+* You can also compute concrete polynomial types selecting them from a combo box and set its degree from a spinner.
+* There are menu options to save coefficients and roots to a file.
+* See the readme.txt file in this folder to know more about it.
 *
 */
 public class iPolynomial
@@ -91,6 +94,11 @@ class iPolynomialGUI extends JFrame
 public iPolynomialGUI()
 {
 this.setTitle("iPolynomial");
+
+// Init local polynomial
+_hasPoly = false;
+_localDegree = 1;
+_localPoly = PolyType.BERNOULLI;
 
 // Init visualizer
 _plot = new SignalPlot();
@@ -209,14 +217,79 @@ c.gridwidth = 1;
 c.gridheight = 1;
 pane.add(_rootsLabel, c);
 
-JLabel logoGroupLabel = new JLabel("IMR", SwingConstants.CENTER);
-logoGroupLabel.setFont(groupLabelFont);
-logoGroupLabel.setToolTipText(" Author: Ismael Mosquera Rivera ");
+JLabel degreeLabel = new JLabel("Degree", SwingConstants.CENTER);
+degreeLabel.setFont(appLabelFont);
 c.gridx = 0;
 c.gridy = 4;
-c.gridwidth = 2;
+c.gridwidth = 1;
 c.gridheight = 1;
-pane.add(logoGroupLabel, c);
+pane.add(degreeLabel, c);
+
+JSpinner degreeSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 12, 1));
+degreeSpinner.getAccessibleContext().setAccessibleName("degree spinner");
+degreeSpinner.setToolTipText(" Polynomial degree ");
+degreeSpinner.setFocusable(true);
+degreeSpinner.addChangeListener(new ChangeListener()
+{
+public void stateChanged(ChangeEvent e)
+{
+JSpinner source = (JSpinner)e.getSource();
+int value = (int)source.getValue();
+_localDegree = value;
+}
+	});
+c.gridx = 1;
+c.gridy = 4;
+c.gridwidth = 1;
+c.gridheight = 1;
+pane.add(degreeSpinner, c);
+
+// Local polynomials
+String[] polynomials = {"Bernoulli", "BESSEL", "CHEBYSHEV_T", "CHEBYSHEV_U", "FIBONACCI", "HERMITE_E", "HERMITE_H", "LAGUERRE", "REV_BESSEL"};
+JComboBox polyTypeSelector = new JComboBox(polynomials);
+polyTypeSelector.setFont(appLabelFont);
+polyTypeSelector.getAccessibleContext().setAccessibleName("select polynomial type");
+polyTypeSelector.setToolTipText(" select polynomial type ");
+polyTypeSelector.setFocusable(true);
+polyTypeSelector.setSelectedIndex(0);
+polyTypeSelector.addActionListener(new ActionListener()
+	{
+		public void actionPerformed(ActionEvent event)
+		{
+JComboBox source = (JComboBox)event.getSource();
+int w = (int)source.getSelectedIndex();
+_localPoly = w;
+		}
+		});
+c.gridx = 0;
+c.gridy = 5;
+c.gridwidth = 1;
+c.gridheight = 1;
+pane.add(polyTypeSelector, c);
+
+JButton applyPoly = new JButton("Apply");
+applyPoly.setFont(appLabelFont);
+applyPoly.getAccessibleContext().setAccessibleName("apply changes");
+applyPoly.setToolTipText(" Apply polynomial Changes ");
+applyPoly.addActionListener(new ActionListener()
+	{
+		public void actionPerformed(ActionEvent event)
+		{
+			try
+			{
+				processInput(localCoeffs(_localPoly, _localDegree));
+			}
+			catch(Exception e)
+			{
+				showErrorMessage("Sorry, something was wrong.");
+			}
+	}
+		});
+c.gridx = 1;
+c.gridy = 5;
+c.gridwidth = 1;
+c.gridheight = 1;
+pane.add(applyPoly, c);
 
 JLabel h1Label = new JLabel("DISPLAY", SwingConstants.CENTER);
 h1Label.setFont(groupLabelFont);
@@ -234,12 +307,14 @@ c.gridwidth = 6;
 c.gridheight = 5;
 pane.add(_plot, c);
 
-JLabel h2Label = new JLabel("");
+JLabel logoGroupLabel = new JLabel("IMR", SwingConstants.CENTER);
+logoGroupLabel.setFont(groupLabelFont);
+logoGroupLabel.setToolTipText(" Author: Ismael Mosquera Rivera ");
 c.gridx = 0;
 c.gridy = 6;
 c.gridwidth = 8;
 c.gridheight = 1;
-pane.add(h2Label, c);
+pane.add(logoGroupLabel, c);
 
 // set content pane
 this.getContentPane().setLayout(null);
@@ -278,12 +353,6 @@ double[] p = Polynomial.clear(Polynomial.Storage.loadDouble(fileName));
 if(p.length >= 2)
 {
 	processInput(p);
-	setSpinners();
-	_plot.setVBounds((float)_yMin, (float)_yMax);
-((LineRenderer)_plot.getRenderer("YAxis")).setHBounds((float)_xMin, (float)_xMax);
-((LineRenderer)_plot.getRenderer("YAxis")).setPoints(new Point2D(0.0, _yMin), new Point2D(0.0, _yMax));
-((SignalPlot)_plot).setData(Convert.toFloatArray(_polyValues));
-	_plot.refresh();
 }
 else
 {
@@ -298,6 +367,86 @@ showErrorMessage("sorry, something was wrong.");
 	}
 	});
 
+JMenu save = new JMenu("Save");
+save.getAccessibleContext().setAccessibleName("Save");
+
+JMenuItem saveCoeffs = new JMenuItem("Coeffs...");
+saveCoeffs.getAccessibleContext().setAccessibleName("save polynomial coefficients");
+saveCoeffs.addActionListener(new ActionListener()
+{
+	public void actionPerformed(ActionEvent event)
+	{
+		if(_hasPoly)
+		{
+			JFileChooser chooser = new JFileChooser();
+			chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+
+			FileFilter filter = new FileNameExtensionFilter("*.dat Polynomial files","dat");
+
+			chooser.setFileFilter(filter);
+
+			int retVal = chooser.showSaveDialog(null);
+			if(retVal == JFileChooser.APPROVE_OPTION)
+			{
+			File file = chooser.getSelectedFile();
+			String fileName = file.getAbsolutePath();
+			try
+			{
+				Polynomial.Storage.store(_polyCoeffs, fileName);
+			}
+			catch(Exception e)
+			{
+showErrorMessage("Sorry, something was wrong.");
+			}
+		}
+}
+else
+{
+showErrorMessage("Sorry, there isn't a computed polynomial yet.");
+}
+	}
+	});
+
+JMenuItem saveRoots = new JMenuItem("Roots...");
+saveRoots.getAccessibleContext().setAccessibleName("save polynomial roots");
+saveRoots.addActionListener(new ActionListener()
+{
+	public void actionPerformed(ActionEvent event)
+	{
+		if(_hasPoly)
+		{
+			JFileChooser chooser = new JFileChooser();
+			chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+
+			FileFilter filter = new FileNameExtensionFilter("*.dat Polynomial files","dat");
+
+			chooser.setFileFilter(filter);
+
+			int retVal = chooser.showSaveDialog(null);
+			if(retVal == JFileChooser.APPROVE_OPTION)
+			{
+			File file = chooser.getSelectedFile();
+			String fileName = file.getAbsolutePath();
+			try
+			{
+				Polynomial.Storage.store(_polyRoots, fileName);
+			}
+			catch(Exception e)
+			{
+showErrorMessage("Sorry, something was wrong.");
+			}
+		}
+}
+else
+{
+showErrorMessage("Sorry, there isn't a computed polynomial yet.");
+}
+	}
+	});
+
+save.add(saveCoeffs);
+save.add(saveRoots);
+
 JMenuItem quit = new JMenuItem("Exit");
 	quit.getAccessibleContext().setAccessibleName("exit");
 	quit.addActionListener(new ActionListener()
@@ -309,6 +458,7 @@ JMenuItem quit = new JMenuItem("Exit");
 				});
 
 fileMenu.add(load);
+fileMenu.add(save);
 fileMenu.addSeparator();
 fileMenu.add(quit);
 
@@ -422,6 +572,13 @@ _yMin = -_yMax;
 _coeffs = getCoeffsLabels(_polyCoeffs);
 _values = getValuesLabels(_polyValues);
 _roots = getRootsLabels(_polyRoots);
+setSpinners();
+	_plot.setVBounds((float)_yMin, (float)_yMax);
+((LineRenderer)_plot.getRenderer("YAxis")).setHBounds((float)_xMin, (float)_xMax);
+((LineRenderer)_plot.getRenderer("YAxis")).setPoints(new Point2D(0.0, _yMin), new Point2D(0.0, _yMax));
+((SignalPlot)_plot).setData(Convert.toFloatArray(_polyValues));
+	_plot.refresh();
+	_hasPoly = true;
 }
 
 private double max(double[] p)
@@ -555,8 +712,39 @@ private void refresh()
 _plot.refresh();
 }
 
+private double[] localCoeffs(int poly, int n)
+{
+switch(poly)
+{
+	case PolyType.BERNOULLI:
+	return BernoulliPolynomial.compute(n);
+	case PolyType.BESSEL:
+	return BesselPolynomial.compute(n);
+	case PolyType.CHEBYSHEV_T:
+	return ChebyshevTPolynomial.compute(n);
+	case PolyType.CHEBYSHEV_U:
+	return ChebyshevUPolynomial.compute(n);
+	case PolyType.FIBONACCI:
+	return FibonacciPolynomial.compute(n+1);
+	case PolyType.HERMITE_E:
+	return HermiteEPolynomial.compute(n);
+	case PolyType.HERMITE_H:
+	return HermiteHPolynomial.compute(n);
+	case PolyType.LAGUERRE:
+	return LaguerrePolynomial.compute(n);
+	case PolyType.REV_BESSEL:
+	return BesselPolynomial.computeReverse(n);
+	default:
+	return null;
+}
+}
+
 
 // Data members
+private boolean _hasPoly;
+private int _localDegree;
+private int _localPoly;
+
 private double _xMin;
 private double _xMax;
 private double _yMin;
@@ -587,6 +775,22 @@ private static final int XPOS = 200;
 private static final int YPOS = 50;
 private static final int WIDTH = 800;
 private static final int HEIGHT = 700;
+
+// Helper class just to keep some symbolic constantns
+private static final class PolyType
+{
+
+public static final int BERNOULLI = 0;
+private static final int BESSEL = 1;
+private static final int CHEBYSHEV_T = 2;
+private static final int CHEBYSHEV_U = 3;
+private static final int FIBONACCI = 4;
+private static final int HERMITE_E = 5;
+private static final int HERMITE_H = 6;
+private static final int LAGUERRE = 7;
+private static final int REV_BESSEL = 8;
+
+}
 
 }
 
