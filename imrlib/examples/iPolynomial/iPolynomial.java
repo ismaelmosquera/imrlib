@@ -623,10 +623,10 @@ return s;
 // Helper method to format a floating-point value
 private String format(double x)
 {
-	if(Math.abs(x) < 1E-6) return new String("0.00");
+	if(Math.abs(x) < 1E-10) return "0.0";
 NumberFormat formatter = NumberFormat.getNumberInstance(Locale.US);
 DecimalFormat df = (DecimalFormat)formatter;
-if((x != 0.0 && Math.abs(x) < 1E-2) || (x != 0.0 && Math.abs(x) >= 100.0))
+if((x != 0.0 && Math.abs(x) < 0.01) || (x != 0.0 && Math.abs(x) >= 100.0))
 {
 	df.applyPattern("0.#E0");
 }
@@ -780,7 +780,7 @@ private static final int HEIGHT = 700;
 private static final class PolyType
 {
 
-public static final int BERNOULLI = 0;
+private static final int BERNOULLI = 0;
 private static final int BESSEL = 1;
 private static final int CHEBYSHEV_T = 2;
 private static final int CHEBYSHEV_U = 3;
