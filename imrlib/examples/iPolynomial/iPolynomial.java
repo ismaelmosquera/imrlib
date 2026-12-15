@@ -277,7 +277,7 @@ applyPoly.addActionListener(new ActionListener()
 		{
 			try
 			{
-				processInput(localCoeffs(_localPoly, _localDegree));
+				processInput(Polynomial.clear(localCoeffs(_localPoly, _localDegree)));
 			}
 			catch(Exception e)
 			{
@@ -553,8 +553,8 @@ private void processInput(double[] p)
 _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
 double[] xbounds = xminmax(_polyRoots);
-_xMin = Math.floor(xbounds[0]) - 2.0;
-_xMax = Math.floor(xbounds[1]) + 2.1;
+_xMin = xbounds[0] - 2.0;
+_xMax = xbounds[1] + 2.1;
 LinkedList<Double> list = new LinkedList<>();
 for(double x = _xMin; x <= _xMax; x += 0.1)
 {
@@ -599,8 +599,8 @@ for(int k = 0; k < p.length; k++)
 {
 if(max < p[k].magnitude()) max = p[k].magnitude();
 }
-out[0] = -max;
-out[1] = max;
+out[1] = (double)Math.round(max);
+out[0] = -out[1];
 return out;
 }
 
@@ -731,7 +731,7 @@ switch(poly)
 	case PolyType.HERMITE_H:
 	return HermiteHPolynomial.compute(n);
 	case PolyType.LAGUERRE:
-	return LaguerrePolynomial.compute(n);
+	return Polynomial.reverse(LaguerrePolynomial.compute(n));
 	case PolyType.REV_BESSEL:
 	return BesselPolynomial.computeReverse(n);
 	default:
