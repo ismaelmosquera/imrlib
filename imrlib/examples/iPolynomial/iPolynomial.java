@@ -225,7 +225,7 @@ c.gridwidth = 1;
 c.gridheight = 1;
 pane.add(degreeLabel, c);
 
-JSpinner degreeSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 12, 1));
+JSpinner degreeSpinner = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));
 degreeSpinner.getAccessibleContext().setAccessibleName("degree spinner");
 degreeSpinner.setToolTipText(" Polynomial degree ");
 degreeSpinner.setFocusable(true);
@@ -554,7 +554,7 @@ _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
 double[] xbounds = xminmax(_polyRoots);
 _xMin = xbounds[0] - 2.0;
-_xMax = xbounds[1] + 2.1;
+_xMax = xbounds[1] + 2.0;
 LinkedList<Double> list = new LinkedList<>();
 for(double x = _xMin; x <= _xMax; x += 0.1)
 {
@@ -623,7 +623,7 @@ return s;
 // Helper method to format a floating-point value
 private String format(double x)
 {
-	if(Math.abs(x) < 1E-10) return "0.0";
+	if(Math.abs(x) < 1E-10) return "0.00";
 NumberFormat formatter = NumberFormat.getNumberInstance(Locale.US);
 DecimalFormat df = (DecimalFormat)formatter;
 if((x != 0.0 && Math.abs(x) < 0.01) || (x != 0.0 && Math.abs(x) >= 100.0))

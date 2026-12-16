@@ -28,8 +28,8 @@ poly3.dat
 
 for first, second and third degree polynomials.
 
-You can also select a concrete polynomial type selecting it from a combo box and set the wanted degree from a spinner.
-There are available degrees in the range [1 .. 12] both included.
+You can also select a concrete polynomial type from a combo box and set the wanted degree from a spinner.
+There are available degrees in the range [1 .. 10] both included.
 That is just for this example, using the methods in the library you can compute roots for any polynomial degree.
 
 There is also a menu to save the polynomial coefficients and roots in our data files *.dat
