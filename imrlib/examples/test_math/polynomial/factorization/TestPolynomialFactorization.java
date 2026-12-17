@@ -93,7 +93,7 @@ System.out.print("Print formatted: "); Polynomial.printFormatted(p);
 System.out.println();
 System.out.println("Now let's try with a reversed 4th order Bessel polynomial.");
 System.out.println("Maybe as you already know, the leading coefficient of a reverse Bessel polynomial is always equal to 1.");
-double[] b = BesselPolynomial.computeReverse(4);
+double[] b = Polynomial.reverse(BesselPolynomial.compute(4));
 System.out.println("Bn=4(x)");
 System.out.print("Print raw: "); Polynomial.print(b);
 System.out.print("Print formatted: "); Polynomial.printFormatted(b);

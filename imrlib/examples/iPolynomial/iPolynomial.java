@@ -245,7 +245,7 @@ c.gridheight = 1;
 pane.add(degreeSpinner, c);
 
 // Local polynomials
-String[] polynomials = {"Bernoulli", "BESSEL", "CHEBYSHEV_T", "CHEBYSHEV_U", "FIBONACCI", "HERMITE_E", "HERMITE_H", "LAGUERRE", "REV_BESSEL"};
+String[] polynomials = {"Bernoulli", "BESSEL", "CHEBYSHEV_T", "CHEBYSHEV_U", "FIBONACCI", "HERMITE_E", "HERMITE_H", "LAGUERRE", "LAH", "REV_BESSEL", "STIRLING_1st", "STIRLING_2nd"};
 JComboBox polyTypeSelector = new JComboBox(polynomials);
 polyTypeSelector.setFont(appLabelFont);
 polyTypeSelector.getAccessibleContext().setAccessibleName("select polynomial type");
@@ -277,7 +277,7 @@ applyPoly.addActionListener(new ActionListener()
 		{
 			try
 			{
-				processInput(Polynomial.clear(localCoeffs(_localPoly, _localDegree)));
+				processInput(localCoeffs(_localPoly, _localDegree));
 			}
 			catch(Exception e)
 			{
@@ -553,8 +553,8 @@ private void processInput(double[] p)
 _polyCoeffs = (double[])iArray.clone(p);
 _polyRoots = Polynomial.roots(_polyCoeffs);
 double[] xbounds = xminmax(_polyRoots);
-_xMin = xbounds[0] - 2.0;
-_xMax = xbounds[1] + 2.0;
+_xMin = xbounds[0] - 1.0;
+_xMax = xbounds[1] + 1.0;
 LinkedList<Double> list = new LinkedList<>();
 for(double x = _xMin; x <= _xMax; x += 0.1)
 {
@@ -732,8 +732,14 @@ switch(poly)
 	return HermiteHPolynomial.compute(n);
 	case PolyType.LAGUERRE:
 	return Polynomial.reverse(LaguerrePolynomial.compute(n));
+	case PolyType.LAH:
+	return LahPolynomial.compute(n);
 	case PolyType.REV_BESSEL:
-	return BesselPolynomial.computeReverse(n);
+	return Polynomial.reverse(BesselPolynomial.compute(n));
+	case PolyType.STIRLING_1st:
+	return Stirling1stPolynomial.compute(n);
+	case PolyType.STIRLING_2nd:
+	return Stirling2ndPolynomial.compute(n);
 	default:
 	return null;
 }
@@ -788,7 +794,10 @@ private static final int FIBONACCI = 4;
 private static final int HERMITE_E = 5;
 private static final int HERMITE_H = 6;
 private static final int LAGUERRE = 7;
-private static final int REV_BESSEL = 8;
+private static final int LAH = 8;
+private static final int REV_BESSEL = 9;
+private static final int STIRLING_1st = 10;
+private static final int STIRLING_2nd = 11;
 
 }
 
