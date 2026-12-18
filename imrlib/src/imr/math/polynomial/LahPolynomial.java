@@ -53,11 +53,11 @@ public static double[] compute(int n)
 {
 assert(n >= 0): "LahPolynomial -> compute(...); Bad parameter; 'n' must be equal or greater than 0";
 double[] p = new double[n+1];
-for(int k = 0; k <= n; k++)
+p[0] = (n == 0) ? 1.0 : 0.0;
+for(int k = 1; k <= n; k++)
 {
 p[k] = LahNumber.compute(n, k).doubleValue();
 }
-LahNumber.clear();
 return p;
 }
 
@@ -76,11 +76,11 @@ public static double[] compute(int n, double x)
 {
 assert(n >= 0): "LahPolynomial -> compute(...): Bad parameter; 'n' must be equal or greater than 0";
 double[] p = new double[n+1];
-for(int k = 0; k <= n; k++)
+p[0] = (n == 0) ? 1.0 : 0.0;
+for(int k = 1; k <= n; k++)
 {
 p[k] = LahNumber.compute(n, k).doubleValue() * Math.pow(x, k);
 }
-LahNumber.clear();
 return p;
 }
 

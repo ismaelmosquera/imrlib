@@ -28,8 +28,7 @@
 
 package imr.math;
 
-import java.util.Map;
-import java.util.HashMap;
+import imr.math.polynomial.BinomialCoefficient;
 import java.math.BigInteger;
 
 /**
@@ -58,33 +57,10 @@ public final class LahNumber
 public static BigInteger compute(int n, int k)
 {
 assert(n >= 0): "LahNumber -> compute(...): Bad parameter; 'n' must be equal or greater than 0";
-String key = "("+n+"/"+k+")";
-if(_cached.containsKey(key)) return _cached.get(key);
-if((n == 0 && k == 0) || (n == 1 && k == 1  )) return new BigInteger("1");
-if((k == 0) || (k > n)) return new BigInteger("0");
-BigInteger value = ((new BigInteger((new Integer(n-1+k)).toString()))).multiply(compute(n-1, k)).add(compute(n-1, k-1));
-_cached.put(key, value);
-return value;
+if(n == 0) return new BigInteger("1");
+	return BinomialCoefficient.compute(n-1, k-1).multiply(Factorial.bigFactorial(n).divide(Factorial.bigFactorial(k)));
 }
 
-/**
-* Static method to clear the internal structure used for catching. <p>
-* We recommend you to call this method after doing your Lah number computation.
-*
-*/
-public static void clear()
-{
-_cached.clear();
-}
-
-
-static
-{
-_cached = new HashMap<>();
-}
-
-// Hash table to keep cached values to optimize computation.
-private static Map<String, BigInteger> _cached;
 
 // Private constructor so this class cannot be instantiated
 private LahNumber() {}

@@ -245,7 +245,7 @@ c.gridheight = 1;
 pane.add(degreeSpinner, c);
 
 // Local polynomials
-String[] polynomials = {"Bernoulli", "BESSEL", "CHEBYSHEV_T", "CHEBYSHEV_U", "FIBONACCI", "HERMITE_E", "HERMITE_H", "LAGUERRE", "LAH", "REV_BESSEL", "STIRLING_1st", "STIRLING_2nd"};
+String[] polynomials = {"Bernoulli", "BESSEL", "CHEBYSHEV_T", "CHEBYSHEV_U", "FIBONACCI", "HERMITE_E", "HERMITE_H", "LAH", "REV_BESSEL", "STIRLING_1st", "STIRLING_2nd"};
 JComboBox polyTypeSelector = new JComboBox(polynomials);
 polyTypeSelector.setFont(appLabelFont);
 polyTypeSelector.getAccessibleContext().setAccessibleName("select polynomial type");
@@ -730,8 +730,6 @@ switch(poly)
 	return HermiteEPolynomial.compute(n);
 	case PolyType.HERMITE_H:
 	return HermiteHPolynomial.compute(n);
-	case PolyType.LAGUERRE:
-	return Polynomial.reverse(LaguerrePolynomial.compute(n));
 	case PolyType.LAH:
 	return LahPolynomial.compute(n);
 	case PolyType.REV_BESSEL:
@@ -793,11 +791,10 @@ private static final int CHEBYSHEV_U = 3;
 private static final int FIBONACCI = 4;
 private static final int HERMITE_E = 5;
 private static final int HERMITE_H = 6;
-private static final int LAGUERRE = 7;
-private static final int LAH = 8;
-private static final int REV_BESSEL = 9;
-private static final int STIRLING_1st = 10;
-private static final int STIRLING_2nd = 11;
+private static final int LAH = 7;
+private static final int REV_BESSEL = 8;
+private static final int STIRLING_1st = 9;
+private static final int STIRLING_2nd = 10;
 
 }
 
