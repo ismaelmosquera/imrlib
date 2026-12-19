@@ -57,6 +57,7 @@ public final class LahNumber
 public static BigInteger compute(int n, int k)
 {
 assert(n >= 0): "LahNumber -> compute(...): Bad parameter; 'n' must be equal or greater than 0";
+if(n > 0 && k == 0) return new BigInteger("0");
 if(n == 0) return new BigInteger("1");
 	return BinomialCoefficient.compute(n-1, k-1).multiply(Factorial.bigFactorial(n).divide(Factorial.bigFactorial(k)));
 }
